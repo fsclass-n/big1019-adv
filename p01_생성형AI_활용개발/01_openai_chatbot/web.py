@@ -2,11 +2,15 @@
 
 실행: uvicorn web:app --reload  →  http://127.0.0.1:8000
 """
+# 파일 경로 관리
 from pathlib import Path
+# 허용할 값 제한
 from typing import Literal
 
 from fastapi import FastAPI
+# 파일 전송
 from fastapi.responses import FileResponse
+# 데이터 검증: BaseModel(데이터 구조 정의), Field(데이터 조건 설정)
 from pydantic import BaseModel, Field
 
 import chatbot

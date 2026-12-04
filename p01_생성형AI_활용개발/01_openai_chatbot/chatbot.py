@@ -11,10 +11,13 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+# resolve()	절대 경로로 변환
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"  # 저장소 루트의 .env
 load_dotenv(ROOT_ENV)
 
+# .env에 모델 이름이 있으면 → 해당 모델 사용, 모델 이름이 없으면 → gpt-4.1-mini 사용
 MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+# AI에게 부여할 역할과 지침
 INSTRUCTIONS = "너는 온라인 쇼핑몰 고객센터 상담원이다. 3문장 이내로 친절하게 답한다."
 
 
@@ -31,11 +34,15 @@ def ask_openai(history):
 
     client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     response = client.responses.create(model=MODEL, instructions=INSTRUCTIONS, input=history)
+
+    # 토큰 사용량 확인
     usage = {"input_tokens": response.usage.input_tokens, "output_tokens": response.usage.output_tokens}
     return response.output_text, usage
 
 
 def ask_mock(history):
+
+    # history[-1]은 대화 기록에서 가장 마지막 항목
     question = history[-1]["content"]
     turns = sum(1 for m in history if m["role"] == "user")
     answer = f"[모의 응답 #{turns}] '{question}'에 대한 답변입니다. 지금까지 질문 {turns}개를 기억하고 있어요."
